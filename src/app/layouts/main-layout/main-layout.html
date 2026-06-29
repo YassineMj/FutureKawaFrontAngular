@@ -1,0 +1,53 @@
+<div class="layout" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
+
+  <!-- Barre latérale -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">☕</span>
+      @if (!collapsed()) { <span class="brand-name">FutureKawa</span> }
+    </div>
+    <nav class="menu">
+      @for (item of menu(); track item.route) {
+        <a [routerLink]="item.route" routerLinkActive="active" class="menu-item"
+           [title]="item.label" (click)="mobileOpen.set(false)">
+          <i [class]="item.icon"></i>
+          @if (!collapsed()) { <span>{{ item.label }}</span> }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Zone principale -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn hamburger" (click)="toggleMobile()" aria-label="Menu">
+        <i class="pi pi-bars"></i>
+      </button>
+      <button class="icon-btn collapse-btn" (click)="toggle()" aria-label="Replier">
+        <i class="pi pi-bars"></i>
+      </button>
+
+      <div class="spacer"></div>
+
+      @if (user(); as u) {
+        <div class="user-box">
+          <i class="pi pi-user"></i>
+          <div class="user-info">
+            <span class="user-email">{{ u.email }}</span>
+            <span class="user-role">{{ u.roles[0] }} · {{ u.pays }}</span>
+          </div>
+        </div>
+      }
+
+      <p-button icon="pi pi-sign-out" severity="secondary" [text]="true"
+                (onClick)="deconnexion()"></p-button>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- Voile sombre quand le menu mobile est ouvert -->
+  <div class="overlay" (click)="toggleMobile()"></div>
+</div>

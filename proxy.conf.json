@@ -1,0 +1,11 @@
+{
+
+  "/api": { "target": "http://localhost:8090", "secure": false, "changeOrigin": true },
+  "/auth": { "target": "http://localhost:8090", "secure": false, "changeOrigin": true },
+  "/users": { "target": "http://localhost:8090", "secure": false, "changeOrigin": true },
+  
+  "/sim": { "target": "http://localhost:8050", "secure": false, "changeOrigin": true, "pathRewrite": { "^/sim": "" }  },
+
+  "/audit": { "target": "http://localhost:8090", "secure": false, "changeOrigin": true }
+}
+

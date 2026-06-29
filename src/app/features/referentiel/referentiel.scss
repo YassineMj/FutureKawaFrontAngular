@@ -1,0 +1,55 @@
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+}
+.page-header h1 { margin: 0; font-size: 1.4rem; color: #1E3A2B; }
+.muted { color: #6b7280; font-size: .9rem; margin: 0; }
+::ng-deep .filter-select { min-width: 160px; }
+
+.cascade {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.col {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden;
+  display: flex; flex-direction: column; min-height: 320px;
+}
+.col-header {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .85rem 1rem; border-bottom: 1px solid #eef0ee;
+  background: #fafaf7; font-weight: 600; color: #1E3A2B;
+}
+.col-header i { font-size: 1.05rem; }
+.col-header span { flex: 1; }
+
+.col-body { padding: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.state { padding: 1.25rem .5rem; text-align: center; }
+
+.item {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  width: 100%; text-align: left; cursor: pointer;
+  background: #fff; border: 1px solid #eef0ee; border-radius: 8px;
+  padding: .6rem .75rem; font-size: .92rem; color: #1f2937;
+  transition: background .12s, border-color .12s;
+}
+.item:hover { background: #f5f7f3; border-color: #d7ddd2; }
+.item.active { background: #8A9A5B; border-color: #8A9A5B; color: #14241a; }
+.item.active .item-sub { color: #2c3a23; }
+.item.static { cursor: default; }
+.item.static:hover { background: #fff; border-color: #eef0ee; }
+
+.item-content { display: flex; flex-direction: column; gap: .1rem; }
+.item-title { font-weight: 600; }
+.item-sub { font-size: .78rem; color: #6b7280; }
+.item .pi-chevron-right { color: #9ca3af; font-size: .8rem; }
+.item.active .pi-chevron-right { color: #14241a; }
+.mono { font-family: ui-monospace, monospace; }
+
+@media (max-width: 900px) {
+  .cascade { grid-template-columns: 1fr; }
+  .col { min-height: auto; }
+}

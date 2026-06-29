@@ -1,0 +1,98 @@
+<p-toast />
+
+<div class="page-header">
+  <div>
+    <h1>Mesures</h1>
+    <p class="muted">Température et humidité relevées par les capteurs.</p>
+  </div>
+  <div class="filters">
+    @if (paysOptions().length > 1) {
+      <p-select [options]="paysOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedPays()" (ngModelChange)="changerPays($event)"
+                styleClass="filter-select" placeholder="Pays" />
+    }
+    <p-select [options]="expOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="selectedExp()" (ngModelChange)="changerExploitation($event)"
+              styleClass="filter-select" placeholder="Exploitation" />
+    <p-select [options]="entOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="selectedEnt()" (ngModelChange)="changerEntrepot($event)"
+              styleClass="filter-select" placeholder="Entrepôt"
+              [disabled]="entOptions().length === 0" />
+  </div>
+</div>
+
+@if (selectedEnt() == null) {
+  <div class="card empty">
+    <i class="pi pi-chart-line"></i>
+    <p>Choisissez une exploitation puis un entrepôt pour afficher ses mesures.</p>
+  </div>
+} @else {
+
+  <!-- Barre temps réel -->
+  <div class="live-bar">
+    <p-button [label]="tempsReel() ? 'Temps réel : activé' : 'Temps réel : désactivé'"
+              icon="pi pi-bolt"
+              [severity]="tempsReel() ? 'success' : 'secondary'"
+              [outlined]="!tempsReel()" size="small"
+              (onClick)="basculerTempsReel()" />
+    @if (tempsReel()) { <span class="live-dot">en direct (1 s)</span> }
+    @if (derniereMaj()) {
+      <span class="maj">Mis à jour à {{ derniereMaj() | date:'HH:mm:ss' }}</span>
+    }
+  </div>
+
+  <!-- KPIs -->
+  @if (derniere(); as d) {
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kpi-label">Dernière température</span>
+        <span class="kpi-value temp">{{ d.temperature }}°C</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Dernière humidité</span>
+        <span class="kpi-value hum">{{ d.humidite }}%</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Nombre de mesures</span>
+        <span class="kpi-value">{{ mesures().length }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Relevé le</span>
+        <span class="kpi-value small">{{ d.mesureAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Graphique -->
+  <div class="card">
+    @if (loading()) {
+      <p class="muted state">Chargement des mesures…</p>
+    } @else if (mesures().length === 0) {
+      <p class="muted state">Aucune mesure pour cet entrepôt.</p>
+    } @else {
+      <div class="chart-box">
+        <p-chart type="line" [data]="chartData()" [options]="chartOptions" />
+      </div>
+    }
+  </div>
+
+  <!-- Historique -->
+  @if (mesures().length > 0) {
+    <div class="card">
+      <h3 class="card-title">Historique</h3>
+      <p-table [value]="mesuresRecentes()" [paginator]="true" [rows]="10"
+               [rowsPerPageOptions]="[10, 25, 50]" styleClass="p-datatable-sm" dataKey="id">
+        <ng-template pTemplate="header">
+          <tr><th>Date</th><th>Température</th><th>Humidité</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-m>
+          <tr>
+            <td>{{ m.mesureAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td><span class="mono">{{ m.temperature }}°C</span></td>
+            <td><span class="mono">{{ m.humidite }}%</span></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+}

@@ -1,0 +1,28 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <h1 class="brand">☕ FutureKawa</h1>
+    <p class="subtitle">Connexion à la plateforme</p>
+
+    <form [formGroup]="form" (ngSubmit)="soumettre()" class="login-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input pInputText id="email" type="email" formControlName="email"
+               placeholder="vous@futurekawa.example" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="mdp">Mot de passe</label>
+        <p-password inputId="mdp" formControlName="motDePasse"
+                    [feedback]="false" [toggleMask]="true"
+                    placeholder="••••••••" styleClass="w-full" [inputStyle]="{ width: '100%' }">
+        </p-password>
+      </div>
+
+      @if (erreur()) {
+        <p-message severity="error" [text]="erreur()!" styleClass="w-full"></p-message>
+      }
+
+      <p-button type="submit" label="Se connecter" [loading]="loading()" styleClass="w-full"></p-button>
+    </form>
+  </div>
+</div>

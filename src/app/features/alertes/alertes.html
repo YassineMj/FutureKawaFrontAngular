@@ -1,0 +1,80 @@
+<p-toast />
+<p-confirmdialog />
+
+<div class="page-header">
+  <div>
+    <h1>Alertes</h1>
+    <p class="muted">Surveiller, acquitter et résoudre les alertes de stockage.</p>
+  </div>
+  <div class="filters">
+    @if (paysOptions().length > 1) {
+      <p-select [options]="paysOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedPays()" (ngModelChange)="changerPays($event)"
+                styleClass="filter-select" />
+    }
+    <p-select [options]="statutOptions" optionLabel="label" optionValue="value"
+              [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event)"
+              styleClass="filter-select" />
+    <p-button icon="pi pi-refresh" severity="secondary" [text]="true"
+              pTooltip="Rafraîchir" (onClick)="charger()" />
+  </div>
+</div>
+
+<div class="card">
+  <p-table [value]="alertesFiltrees()" [loading]="loading()" dataKey="id"
+           [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
+           styleClass="p-datatable-sm" [sortField]="'declencheeAt'" [sortOrder]="-1">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Pays</th>
+        <th>Type</th>
+        <th>Statut</th>
+        <th>Entrepôt</th>
+        <th>Lot</th>
+        <th>Mesure</th>
+        <th pSortableColumn="declencheeAt">Déclenchée <p-sortIcon field="declencheeAt" /></th>
+        <th>Message</th>
+        <th style="width: 11rem">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-a>
+      <tr>
+        <td>{{ a.pays }}</td>
+        <td>{{ a.type }}</td>
+        <td><p-tag [value]="a.statut" [severity]="severite(a.statut)" /></td>
+        <td>#{{ a.entrepotId }}</td>
+        <td>{{ a.lotReference ?? '—' }}</td>
+        <td>
+          @if (a.valeurTemperature != null) { <span class="mesure">{{ a.valeurTemperature }}°C</span> }
+          @if (a.valeurHumidite != null) { <span class="mesure">{{ a.valeurHumidite }}%</span> }
+          @if (a.valeurTemperature == null && a.valeurHumidite == null) { <span class="muted">—</span> }
+        </td>
+        <td>{{ a.declencheeAt | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td class="message-cell" [title]="a.message">{{ a.message }}</td>
+        <td>
+          <div class="actions">
+            @if (a.statut === 'ACTIVE') {
+              <p-button icon="pi pi-check" label="Acquitter" severity="warn" [text]="true"
+                        size="small" (onClick)="acquitter(a)" />
+            }
+            @if (a.statut !== 'RESOLUE') {
+              <p-button icon="pi pi-check-circle" label="Résoudre" severity="success" [text]="true"
+                        size="small" (onClick)="resoudre(a)" />
+            }
+            @if (a.statut === 'RESOLUE') {
+              <span class="muted">Clôturée</span>
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="9" class="muted" style="text-align:center; padding:1.5rem">
+        Aucune alerte à afficher.
+      </td></tr>
+    </ng-template>
+  </p-table>
+</div>

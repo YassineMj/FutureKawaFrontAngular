@@ -1,0 +1,111 @@
+<p-toast />
+
+<div class="page-header">
+  <div>
+    <h1>Lots de café</h1>
+    <p class="muted">Suivi des stocks et de la péremption (seuil : {{ SEUIL }} jours).</p>
+  </div>
+  <div class="filters">
+    @if (paysOptions().length > 1) {
+      <p-select [options]="paysOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedPays()" (ngModelChange)="changerPays($event)"
+                styleClass="filter-select" />
+    }
+    <p-select [options]="entrepotOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="entrepotFiltre()" (ngModelChange)="entrepotFiltre.set($event)"
+              styleClass="filter-select" />
+    <p-select [options]="statutOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="statutFiltre()" (ngModelChange)="statutFiltre.set($event)"
+              styleClass="filter-select" />
+    @if (peutCreer()) {
+      <p-button label="Nouveau lot" icon="pi pi-plus" (onClick)="ouvrirCreation()" />
+    }
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpis">
+  <div class="kpi">
+    <span class="kpi-value">{{ lots().length }}</span>
+    <span class="kpi-label">Lots au total</span>
+  </div>
+  <div class="kpi danger">
+    <span class="kpi-value">{{ nbPerimes() }}</span>
+    <span class="kpi-label">Périmés</span>
+  </div>
+  <div class="kpi warn">
+    <span class="kpi-value">{{ nbASurveiller() }}</span>
+    <span class="kpi-label">À surveiller (≥ 300 j)</span>
+  </div>
+</div>
+
+<div class="card">
+  <p-table [value]="lotsFiltres()" [loading]="loading()" dataKey="id"
+           [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
+           styleClass="p-datatable-sm" [sortField]="'joursEnStock'" [sortOrder]="-1">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Référence</th>
+        <th>Entrepôt</th>
+        <th>Stocké le</th>
+        <th>Statut</th>
+        <th style="width: 16rem">Péremption</th>
+        <th>Qualité</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-l>
+      <tr>
+        <td class="mono">{{ l.reference }}</td>
+        <td>{{ l.entrepotNom }}</td>
+        <td>{{ l.dateStockage | date:'dd/MM/yyyy' }}</td>
+        <td><p-tag [value]="l.statut" [severity]="severiteStatut(l.statut)" /></td>
+        <td>
+          <div class="perem">
+            <div class="bar">
+              <div class="fill" [class]="couleurBarre(l)" [style.width.%]="pourcentage(l)"></div>
+            </div>
+            <span class="jours">{{ l.joursEnStock }} / {{ SEUIL }} j</span>
+          </div>
+        </td>
+        <td class="quality">{{ l.caracteristiquesQualite ?? '—' }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:1.5rem">
+        Aucun lot à afficher.
+      </td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Dialogue création -->
+<p-dialog header="Nouveau lot" [(visible)]="creationVisible" [modal]="true"
+          [style]="{ width: '440px' }" [draggable]="false">
+  <form [formGroup]="form" (ngSubmit)="soumettreCreation()" class="form-grid">
+    <div class="field full">
+      <label for="ref">Référence</label>
+      <input pInputText id="ref" formControlName="reference" placeholder="LOT-BR-2026-010" />
+    </div>
+    <div class="field full">
+      <label for="exp">Exploitation</label>
+      <p-select inputId="exp" [options]="expOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="form.controls.exploitationId.value" [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="changerExploitationForm($event)" placeholder="—" appendTo="body" />
+    </div>
+    <div class="field full">
+      <label for="ent">Entrepôt</label>
+      <p-select inputId="ent" formControlName="entrepotId" [options]="entOptions()"
+                optionLabel="label" optionValue="value" placeholder="—"
+                [disabled]="entOptions().length === 0" appendTo="body" />
+    </div>
+    <div class="field full">
+      <label for="qual">Caractéristiques qualité</label>
+      <textarea pTextarea id="qual" formControlName="caracteristiquesQualite" rows="2"
+                placeholder="Arabica lavé, score 84…"></textarea>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="creationVisible.set(false)" />
+    <p-button label="Créer" icon="pi pi-check" [loading]="creating()" (onClick)="soumettreCreation()" />
+  </ng-template>
+</p-dialog>

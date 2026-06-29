@@ -1,0 +1,98 @@
+<p-toast />
+
+<div class="page-header">
+  <div>
+    <h1>Référentiel</h1>
+    <p class="muted">Explorer les exploitations, entrepôts et capteurs par pays.</p>
+  </div>
+  @if (paysOptions().length > 1) {
+    <p-select [options]="paysOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="selectedPays()" (ngModelChange)="changerPays($event)"
+              styleClass="filter-select" />
+  }
+</div>
+
+<div class="cascade">
+
+  <!-- Colonne 1 : Exploitations -->
+  <section class="col">
+    <header class="col-header">
+      <i class="pi pi-building"></i>
+      <span>Exploitations</span>
+      <p-tag [value]="exploitations().length.toString()" severity="secondary" />
+    </header>
+    <div class="col-body">
+      @if (loadingExp()) {
+        <p class="muted state">Chargement…</p>
+      } @else if (exploitations().length === 0) {
+        <p class="muted state">Aucune exploitation.</p>
+      } @else {
+        @for (e of exploitations(); track e.id) {
+          <button class="item" [class.active]="selectedExploitation()?.id === e.id"
+                  (click)="choisirExploitation(e)">
+            <span class="item-title">{{ e.nom }}</span>
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Colonne 2 : Entrepôts -->
+  <section class="col">
+    <header class="col-header">
+      <i class="pi pi-box"></i>
+      <span>Entrepôts</span>
+      <p-tag [value]="entrepots().length.toString()" severity="secondary" />
+    </header>
+    <div class="col-body">
+      @if (!selectedExploitation()) {
+        <p class="muted state">Choisissez une exploitation.</p>
+      } @else if (loadingEnt()) {
+        <p class="muted state">Chargement…</p>
+      } @else if (entrepots().length === 0) {
+        <p class="muted state">Aucun entrepôt.</p>
+      } @else {
+        @for (e of entrepots(); track e.id) {
+          <button class="item" [class.active]="selectedEntrepot()?.id === e.id"
+                  (click)="choisirEntrepot(e)">
+            <span class="item-content">
+              <span class="item-title">{{ e.nom }}</span>
+              @if (e.localisation) { <span class="item-sub">{{ e.localisation }}</span> }
+            </span>
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Colonne 3 : Capteurs -->
+  <section class="col">
+    <header class="col-header">
+      <i class="pi pi-wifi"></i>
+      <span>Capteurs</span>
+      <p-tag [value]="capteurs().length.toString()" severity="secondary" />
+    </header>
+    <div class="col-body">
+      @if (!selectedEntrepot()) {
+        <p class="muted state">Choisissez un entrepôt.</p>
+      } @else if (loadingCap()) {
+        <p class="muted state">Chargement…</p>
+      } @else if (capteurs().length === 0) {
+        <p class="muted state">Aucun capteur dans cet entrepôt.</p>
+      } @else {
+        @for (c of capteurs(); track c.id) {
+          <div class="item static">
+            <span class="item-content">
+              <span class="item-title mono">{{ c.identifiantMqtt }}</span>
+              <span class="item-sub">Entrepôt #{{ c.entrepotId }}</span>
+            </span>
+            <p-tag value="MQTT" severity="info" />
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+</div>

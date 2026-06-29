@@ -1,0 +1,41 @@
+<div class="page-header">
+  <h1>Mon profil</h1>
+  <p class="muted">Informations de votre compte.</p>
+</div>
+
+@if (user(); as u) {
+  <div class="profil-card">
+    <div class="avatar">{{ initiales() }}</div>
+    <div class="infos">
+      <h2>{{ u.email }}</h2>
+      <div class="roles">
+        @for (r of u.roles; track r) {
+          <p-tag [value]="libelleRole(r)" severity="info" />
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="details-card">
+    <div class="row">
+      <span class="lbl">Identifiant</span>
+      <span class="val">#{{ u.id }}</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Email</span>
+      <span class="val">{{ u.email }}</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Rôle(s)</span>
+      <span class="val">{{ u.roles.join(', ') }}</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Périmètre pays</span>
+      <span class="val">{{ u.pays === '*' ? 'Tous les pays (global)' : u.pays }}</span>
+    </div>
+  </div>
+
+  <p class="note">
+    Pour modifier votre mot de passe, adressez-vous à un administrateur.
+  </p>
+}

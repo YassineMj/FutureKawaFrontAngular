@@ -1,0 +1,14 @@
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+}
+.page-header h1 { margin: 0; font-size: 1.4rem; color: #1E3A2B; }
+.muted { color: #6b7280; font-size: .9rem; margin: .2rem 0 0; }
+
+.card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.table-caption { display: flex; justify-content: flex-end; }
+.table-caption input { min-width: 240px; }
+.action { font-family: ui-monospace, monospace; font-weight: 600; color: #1E3A2B; }

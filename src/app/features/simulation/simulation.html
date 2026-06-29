@@ -1,0 +1,132 @@
+<p-toast />
+
+<div class="page-header">
+  <div>
+    <h1>Simulation & pilotage du capteur</h1>
+    <p class="muted">Configurez une cible, pilotez le capteur physique ou générez des mesures de test.</p>
+  </div>
+</div>
+
+<!-- Cible commune -->
+<div class="card">
+  <h3 class="card-title">🎯 Cible</h3>
+  <div class="cascade-grid">
+    <div class="field">
+      <label>Pays</label>
+      <p-select [options]="paysOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedPays()" (ngModelChange)="changerPays($event)"
+                [disabled]="!isSuperAdmin()" />
+    </div>
+    <div class="field">
+      <label>Exploitation</label>
+      <p-select [options]="expOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedExp()" (ngModelChange)="changerExploitation($event)"
+                placeholder="—" [disabled]="expOptions().length === 0" />
+    </div>
+    <div class="field">
+      <label>Entrepôt</label>
+      <p-select [options]="entOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedEnt()" (ngModelChange)="changerEntrepot($event)"
+                placeholder="—" [disabled]="entOptions().length === 0" />
+    </div>
+    <div class="field">
+      <label>Capteur</label>
+      <p-select [options]="capOptions()" optionLabel="label" optionValue="value"
+                [ngModel]="selectedCapteur()" (ngModelChange)="selectedCapteur.set($event)"
+                placeholder="—" [disabled]="capOptions().length === 0" />
+    </div>
+  </div>
+</div>
+
+<div class="two-cols">
+
+  <!-- ====== Capteur physique ====== -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">📡 Capteur physique</h3>
+      @if (capteurActif()) {
+        <p-tag value="Publication active" severity="success" />
+      } @else {
+        <p-tag value="À l'arrêt" severity="secondary" />
+      }
+    </div>
+
+    <div class="field">
+      <label>Identifiant du capteur (DEVICE_ID du firmware)</label>
+      <input pInputText [ngModel]="deviceId()" (ngModelChange)="deviceId.set($event)" />
+    </div>
+    <div class="field">
+      <label>Fréquence d'envoi (s)</label>
+      <p-inputnumber [ngModel]="freqCapteur()" (ngModelChange)="freqCapteur.set($event)"
+                     [min]="2" [showButtons]="true" />
+    </div>
+
+    <div class="topics">
+      Mesures : <code>{{ topicMesures() }}</code><br>
+      Config : <code>{{ topicConfig() }}</code><br>
+      Commande : <code>{{ topicCmd() }}</code>
+    </div>
+
+    <div class="actions">
+      <p-button label="Démarrer" icon="pi pi-play" severity="success"
+                [disabled]="capteurActif()" (onClick)="demarrerCapteur()" />
+      <p-button label="Arrêter" icon="pi pi-stop" severity="danger"
+                [disabled]="!capteurActif()" (onClick)="arreterCapteur()" />
+      <p-button label="Effacer config" icon="pi pi-trash" severity="secondary"
+                [text]="true" (onClick)="effacerConfig()" />
+    </div>
+  </div>
+
+  <!-- ====== Simulation ====== -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">🧪 Simulation (mesures générées)</h3>
+      @if (simCourante(); as s) {
+        @if (s.actif) { <p-tag value="En cours" severity="success" /> }
+        @else { <p-tag value="Arrêtée" severity="secondary" /> }
+      }
+    </div>
+
+    <div class="field">
+      <label>Mode</label>
+      <div class="modes">
+        <p-button label="Normal" [outlined]="mode() !== 'normal'"
+                  severity="success" size="small" (onClick)="mode.set('normal')" />
+        <p-button label="Anomalie" [outlined]="mode() !== 'anomalie'"
+                  severity="warn" size="small" (onClick)="mode.set('anomalie')" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Fréquence d'envoi (s)</label>
+      <p-inputnumber [ngModel]="freqSim()" (ngModelChange)="freqSim.set($event)"
+                     [min]="1" [showButtons]="true" />
+    </div>
+
+    <div class="actions">
+      <p-button label="Démarrer" icon="pi pi-play" severity="success" (onClick)="demarrerSimulation()" />
+      <p-button label="Arrêter" icon="pi pi-stop" severity="danger" (onClick)="arreterSimulation()" />
+    </div>
+
+    <!-- Métriques live -->
+    @if (simCourante(); as s) {
+      <div class="metrics">
+        <div class="metric">
+          <span class="m-val temp">{{ s.dernier?.temperature ?? '--' }}°C</span>
+          <span class="m-lbl">Température</span>
+        </div>
+        <div class="metric">
+          <span class="m-val hum">{{ s.dernier?.humidite ?? '--' }}%</span>
+          <span class="m-lbl">Humidité</span>
+        </div>
+        <div class="metric">
+          <span class="m-val">{{ s.compteur }}</span>
+          <span class="m-lbl">Mesures envoyées</span>
+        </div>
+      </div>
+      @if (s.dernier?.horsPlage) {
+        <p class="hors-plage">⚠️ Hors plage → une alerte devrait se déclencher.</p>
+      }
+    }
+  </div>
+
+</div>

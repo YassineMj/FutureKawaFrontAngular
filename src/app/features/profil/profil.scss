@@ -1,0 +1,30 @@
+.page-header { margin-bottom: 1.25rem; }
+.page-header h1 { margin: 0; font-size: 1.4rem; color: #1E3A2B; }
+.muted { color: #6b7280; font-size: .9rem; margin: .2rem 0 0; }
+
+.profil-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1rem;
+}
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #1E3A2B; color: #fff; font-weight: 700; font-size: 1.4rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.infos h2 { margin: 0 0 .5rem; font-size: 1.15rem; color: #1f2937; }
+.roles { display: flex; gap: .35rem; flex-wrap: wrap; }
+
+.details-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: .5rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .85rem 0; border-bottom: 1px solid #f0f0ec;
+}
+.row:last-child { border-bottom: none; }
+.lbl { color: #6b7280; font-size: .88rem; }
+.val { font-weight: 600; color: #1f2937; }
+
+.note { margin-top: 1rem; color: #6b7280; font-size: .88rem; }

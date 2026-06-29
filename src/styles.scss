@@ -1,1 +1,58 @@
-/* You can add global styles to this file, and also import other style files */
+@import "primeicons/primeicons.css";
+
+/* =====================================================================
+   Polish global — FutureKawa
+   ===================================================================== */
+
+* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1f2937;
+}
+
+/* Transitions douces sur les éléments interactifs */
+button, a, .p-button, .p-select, input, textarea, .p-tag {
+  transition: background-color .15s ease, border-color .15s ease,
+              box-shadow .15s ease, color .15s ease;
+}
+
+/* Barre de défilement discrète */
+* { scrollbar-width: thin; scrollbar-color: #c7cdc2 transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: #c7cdc2; border-radius: 99px;
+  border: 2px solid transparent; background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: #aab2a3; background-clip: content-box; }
+
+/* En-têtes de tableau aux couleurs de la marque */
+.p-datatable-thead > tr > th {
+  background: var(--p-primary-50) !important;
+  color: var(--p-primary-800) !important;
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* Survol des lignes plus doux */
+.p-datatable-tbody > tr { transition: background-color .12s ease; }
+
+/* Tags : coins homogènes */
+.p-tag { border-radius: 6px; font-weight: 600; }
+
+/* Anneau de focus accessible (vert) */
+:focus-visible { outline: 2px solid var(--p-primary-400); outline-offset: 2px; }
+
+/* Dialogues : coins arrondis + ombre douce */
+.p-dialog {
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .22) !important;
+}
+
+/* Boutons : coins légèrement arrondis */
+.p-button { border-radius: 8px; }
+
+/* Petites cartes génériques : transition au survol */
+.card { transition: box-shadow .15s ease, transform .15s ease; }

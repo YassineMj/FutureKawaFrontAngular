@@ -1,0 +1,111 @@
+<p-toast />
+
+<div class="welcome">
+  <h1>Bonjour 👋</h1>
+  @if (user(); as u) {
+    <p class="muted">
+      Connecté en tant que <strong>{{ u.email }}</strong>
+      — {{ u.roles[0] }} @if (u.pays !== '*') { · {{ u.pays }} }
+    </p>
+  }
+</div>
+
+@if (loading()) {
+  <div class="card state">Chargement du tableau de bord…</div>
+} @else {
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi danger">
+      <i class="pi pi-exclamation-triangle"></i>
+      <div>
+        <span class="kpi-value">{{ actives() }}</span>
+        <span class="kpi-label">Alertes actives</span>
+      </div>
+    </div>
+    <div class="kpi warn">
+      <i class="pi pi-clock"></i>
+      <div>
+        <span class="kpi-value">{{ acquittees() }}</span>
+        <span class="kpi-label">Acquittées</span>
+      </div>
+    </div>
+    <div class="kpi neutral">
+      <i class="pi pi-globe"></i>
+      <div>
+        <span class="kpi-value">{{ nbPays() }}</span>
+        <span class="kpi-label">Pays suivis</span>
+      </div>
+    </div>
+    @if (nbUtilisateurs() !== null) {
+      <div class="kpi neutral">
+        <i class="pi pi-users"></i>
+        <div>
+          <span class="kpi-value">{{ nbUtilisateurs() }}</span>
+          <span class="kpi-label">Utilisateurs</span>
+        </div>
+      </div>
+    } @else {
+      <div class="kpi neutral">
+        <i class="pi pi-bell"></i>
+        <div>
+          <span class="kpi-value">{{ total() }}</span>
+          <span class="kpi-label">Total alertes</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts">
+    <div class="card">
+      <h3 class="card-title">Répartition des alertes</h3>
+      @if (total() === 0) {
+        <p class="muted state">Aucune alerte.</p>
+      } @else {
+        <div class="chart-box donut">
+          <p-chart type="doughnut" [data]="statutChart()" [options]="donutOptions" />
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">{{ secondChartTitre() }}</h3>
+      @if (total() === 0) {
+        <p class="muted state">Aucune alerte.</p>
+      } @else {
+        <div class="chart-box">
+          <p-chart type="bar" [data]="secondChart()" [options]="barOptions" />
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Dernières alertes -->
+  <div class="card">
+    <h3 class="card-title">Dernières alertes</h3>
+    <p-table [value]="dernieresAlertes()" styleClass="p-datatable-sm" dataKey="id">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Pays</th><th>Type</th><th>Statut</th><th>Entrepôt</th>
+          <th>Déclenchée</th><th>Message</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-a>
+        <tr>
+          <td>{{ a.pays }}</td>
+          <td>{{ a.type }}</td>
+          <td><p-tag [value]="a.statut" [severity]="severite(a.statut)" /></td>
+          <td>#{{ a.entrepotId }}</td>
+          <td>{{ a.declencheeAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="message-cell" [title]="a.message">{{ a.message }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="6" class="muted" style="text-align:center; padding:1.25rem">
+          Aucune alerte à afficher.
+        </td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

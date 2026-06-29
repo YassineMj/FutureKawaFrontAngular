@@ -1,0 +1,149 @@
+<p-toast />
+<p-confirmdialog />
+
+<div class="page-header">
+  <div>
+    <h1>Gestion des utilisateurs</h1>
+    <p class="muted">Créer, activer, changer de rôle ou supprimer des comptes.</p>
+  </div>
+  <p-button label="Nouvel utilisateur" icon="pi pi-plus" (onClick)="ouvrirCreation()" />
+</div>
+
+<div class="card">
+  <p-table #dt [value]="users()" [loading]="loading()" dataKey="id"
+           [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
+           [globalFilterFields]="['email','nom','prenom','pays']"
+           styleClass="p-datatable-sm">
+
+    <ng-template pTemplate="caption">
+      <div class="table-caption">
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText type="text" placeholder="Rechercher…"
+                 (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Rôle(s)</th>
+        <th>Pays</th>
+        <th>Statut</th>
+        <th>Dernière connexion</th>
+        <th style="width: 13rem">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-u>
+      <tr>
+        <td>{{ u.prenom }} {{ u.nom }}</td>
+        <td>{{ u.email }}</td>
+        <td>
+          @for (r of u.roles; track r) {
+            <p-tag [value]="r" severity="info" styleClass="role-tag" />
+          }
+        </td>
+        <td>{{ u.pays ?? 'Global' }}</td>
+        <td>
+          @if (u.actif) {
+            <p-tag value="Actif" severity="success" />
+          } @else {
+            <p-tag value="Inactif" severity="danger" />
+          }
+        </td>
+        <td>
+          @if (u.derniereConnexion) { {{ u.derniereConnexion | date:'dd/MM/yyyy HH:mm' }} }
+          @else { <span class="muted">—</span> }
+        </td>
+        <td>
+          <div class="actions">
+            <p-button icon="pi pi-user-edit" severity="secondary" [text]="true"
+                      pTooltip="Changer le rôle" (onClick)="ouvrirRole(u)" />
+
+            @if (u.actif) {
+              <p-button icon="pi pi-ban" severity="warn" [text]="true"
+                        pTooltip="Désactiver" [disabled]="estMoi(u)"
+                        (onClick)="basculerActivation(u)" />
+            } @else {
+              <p-button icon="pi pi-check" severity="success" [text]="true"
+                        pTooltip="Activer" (onClick)="basculerActivation(u)" />
+            }
+
+            @if (isSuperAdmin()) {
+              <p-button icon="pi pi-trash" severity="danger" [text]="true"
+                        pTooltip="Supprimer" [disabled]="estMoi(u) || estSimulateur(u)"
+                        (onClick)="confirmerSuppression(u)" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:1.5rem">
+        Aucun utilisateur à afficher.
+      </td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- ============ Dialogue : créer un utilisateur ============ -->
+<p-dialog header="Nouvel utilisateur" [(visible)]="creationVisible" [modal]="true"
+          [style]="{ width: '460px' }" [draggable]="false">
+  <form [formGroup]="form" (ngSubmit)="soumettreCreation()" class="form-grid">
+    <div class="field">
+      <label for="prenom">Prénom</label>
+      <input pInputText id="prenom" formControlName="prenom" />
+    </div>
+    <div class="field">
+      <label for="nom">Nom</label>
+      <input pInputText id="nom" formControlName="nom" />
+    </div>
+    <div class="field full">
+      <label for="email">Email</label>
+      <input pInputText id="email" type="email" formControlName="email" />
+    </div>
+    <div class="field full">
+      <label for="mdp">Mot de passe</label>
+      <p-password inputId="mdp" formControlName="motDePasse" [feedback]="false"
+                  [toggleMask]="true" styleClass="w-full" [inputStyle]="{ width: '100%' }" />
+    </div>
+    <div class="field">
+      <label for="role">Rôle</label>
+      <p-select inputId="role" formControlName="role" [options]="roleOptions()"
+                optionLabel="label" optionValue="value" appendTo="body" />
+    </div>
+    <div class="field">
+      <label for="pays">Pays</label>
+      <p-select inputId="pays" formControlName="pays" [options]="paysOptions()"
+                optionLabel="label" optionValue="value" placeholder="—"
+                appendTo="body" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true"
+              (onClick)="creationVisible.set(false)" />
+    <p-button label="Créer" icon="pi pi-check" [loading]="creating()"
+              (onClick)="soumettreCreation()" />
+  </ng-template>
+</p-dialog>
+
+<!-- ============ Dialogue : changer le rôle ============ -->
+<p-dialog header="Changer le rôle" [(visible)]="roleDialogVisible" [modal]="true"
+          [style]="{ width: '380px' }" [draggable]="false">
+  @if (roleCible(); as u) {
+    <p class="muted">Utilisateur : <strong>{{ u.email }}</strong></p>
+    <p-select [options]="roleOptions()" optionLabel="label" optionValue="value"
+              [ngModel]="nouveauRole()" (ngModelChange)="nouveauRole.set($event)"
+              [ngModelOptions]="{ standalone: true }" styleClass="w-full" appendTo="body" />
+  }
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true"
+              (onClick)="roleDialogVisible.set(false)" />
+    <p-button label="Appliquer" icon="pi pi-check" (onClick)="confirmerRole()" />
+  </ng-template>
+</p-dialog>
