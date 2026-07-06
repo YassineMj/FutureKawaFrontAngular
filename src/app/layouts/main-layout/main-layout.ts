@@ -33,8 +33,7 @@ export class MainLayoutComponent {
     { label: 'Référentiel',     icon: 'pi pi-sitemap',    route: '/referentiel' },
     { label: 'Mesures',         icon: 'pi pi-chart-line', route: '/mesures' },
     { label: 'Alertes',         icon: 'pi pi-bell',       route: '/alertes' },
-    { label: 'Audit',           icon: 'pi pi-history',    route: '/audit',        roles: ['SUPER_ADMIN', 'ADMIN_PAYS'] },
-    { label: 'Simulation',      icon: 'pi pi-sliders-h',  route: '/simulation',   roles: ['SUPER_ADMIN', 'ADMIN_PAYS'] },
+    { label: 'Journal d\'audit', icon: 'pi pi-history', route: '/journal-audit', roles: ['SUPER_ADMIN', 'ADMIN_PAYS'] },    { label: 'Simulation',      icon: 'pi pi-sliders-h',  route: '/simulation',   roles: ['SUPER_ADMIN', 'ADMIN_PAYS'] },
     { label: 'Profil',          icon: 'pi pi-user',       route: '/profil' },
     { label: 'Lots',            icon: 'pi pi-inbox',      route: '/lots' },
   ];

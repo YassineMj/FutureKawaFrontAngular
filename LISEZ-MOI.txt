@@ -1,0 +1,13 @@
+DOCKERISATION DU FRONT — FutureKawa
+
+Ces 3 fichiers vont à la RACINE de "futurekawa-front" :
+  Dockerfile
+  nginx.conf
+  .dockerignore
+
+ENSUITE (voir chat) :
+  1) Renommer la route front "audit" -> "journal-audit" (évite le conflit avec l'API /audit).
+  2) Ajouter le service fk-frontend dans docker-compose.full.yml (dans le dossier futurekawa/).
+  3) Vérifier que les noms fk-central / fk-simulateur correspondent à tes SERVICES compose.
+  4) docker compose -f docker-compose.full.yml up -d --build
+  5) Ouvrir http://localhost:8100

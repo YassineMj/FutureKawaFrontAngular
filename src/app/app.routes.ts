@@ -68,7 +68,7 @@ export const routes: Routes = [
       },
 
       {
-        path: 'audit',
+        path: 'journal-audit',   // au lieu de 'audit'
         canActivate: [roleGuard],
         data: { roles: ['SUPER_ADMIN', 'ADMIN_PAYS'] },
         loadComponent: () => import('./features/audit/audit').then(m => m.AuditComponent),
